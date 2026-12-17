@@ -261,6 +261,59 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  		};
  	};
  
+--- a/arch/arm64/boot/dts/rockchip/rk3528-nanopi-r28s.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3528-nanopi-r28s.dts
+@@ -26,8 +26,8 @@
+ 		button-user {
+ 			debounce-interval = <50>;
+ 			gpios = <&gpio4 RK_PB2 GPIO_ACTIVE_LOW>;
+-			label = "USER";
+-			linux,code = <BTN_1>;
++			label = "reset";
++			linux,code = <KEY_RESTART>;
+ 			wakeup-source;
+ 		};
+ 	};
+--- a/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts
+@@ -46,9 +46,7 @@
+ };
+ 
+ &led1 {
+-	default-state = "on";
+ 	function = LED_FUNCTION_STATUS;
+-	linux,default-trigger = "default-on";
+ };
+ 
+ &pinctrl {
+--- a/arch/arm64/boot/dts/rockchip/rk3528-nanopi.dtsi
++++ b/arch/arm64/boot/dts/rockchip/rk3528-nanopi.dtsi
+@@ -9,6 +9,10 @@
+ 	aliases {
+ 		ethernet0 = &gmac1;
+ 		i2c1 = &i2c1;
++		led-boot = &led_sys;
++		led-failsafe = &led_sys;
++		led-running = &led_sys;
++		led-upgrade = &led_sys;
+ 		mmc0 = &sdhci;
+ 		mmc1 = &sdmmc;
+ 		serial0 = &uart0;
+@@ -37,12 +41,10 @@
+ 		pinctrl-names = "default";
+ 		pinctrl-0 = <&led_sys_pin>, <&led1_pin>;
+ 
+-		led-0 {
++		led_sys: led-0 {
+ 			color = <LED_COLOR_ID_RED>;
+-			default-state = "on";
+-			function = LED_FUNCTION_HEARTBEAT;
++			function = LED_FUNCTION_POWER;
+ 			gpios = <&gpio4 RK_PB0 GPIO_ACTIVE_HIGH>;
+-			linux,default-trigger = "heartbeat";
+ 		};
+ 
+ 		/* The purpose of the second LED differs per board. */
 --- a/arch/arm64/boot/dts/rockchip/rk3528-radxa-e20c.dts
 +++ b/arch/arm64/boot/dts/rockchip/rk3528-radxa-e20c.dts
 @@ -22,6 +22,11 @@
@@ -342,7 +395,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  
 --- a/arch/arm64/boot/dts/rockchip/rk3528-rock-2f.dts
 +++ b/arch/arm64/boot/dts/rockchip/rk3528-rock-2f.dts
-@@ -7,4 +7,16 @@
+@@ -7,6 +7,18 @@
  / {
  	model = "Radxa ROCK 2F";
  	compatible = "radxa,rock-2f", "rockchip,rk3528";
@@ -359,6 +412,8 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
 +	/delete-property/ default-state;
 +	/delete-property/ linux,default-trigger;
  };
+ 
+ &usb_host0_xhci {
 --- a/arch/arm64/boot/dts/rockchip/rk3566-nanopi-r3s.dts
 +++ b/arch/arm64/boot/dts/rockchip/rk3566-nanopi-r3s.dts
 @@ -24,6 +24,11 @@
@@ -495,6 +550,27 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  		};
  	};
  
+--- a/arch/arm64/boot/dts/rockchip/rk3568-graperain-g3568-v2.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3568-graperain-g3568-v2.dts
+@@ -19,6 +19,10 @@
+ 		mmc1 = &sdmmc0;
+ 		mmc2 = &sdmmc2;
+ 		rtc0 = &rtc0;
++		led-boot = &led_work;
++		led-failsafe = &led_work;
++		led-running = &led_work;
++		led-upgrade = &led_work;
+ 	};
+ 
+ 	chosen {
+@@ -75,7 +79,6 @@
+ 			color = <LED_COLOR_ID_BLUE>;
+ 			function = LED_FUNCTION_HEARTBEAT;
+ 			gpios = <&gpio0 RK_PC0 GPIO_ACTIVE_HIGH>;
+-			linux,default-trigger = "heartbeat";
+ 			pinctrl-names = "default";
+ 			pinctrl-0 = <&led_work_en>;
+ 		};
 --- a/arch/arm64/boot/dts/rockchip/rk3568-nanopi-r5c.dts
 +++ b/arch/arm64/boot/dts/rockchip/rk3568-nanopi-r5c.dts
 @@ -40,7 +40,6 @@
@@ -717,41 +793,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  	};
  
  	chosen {
-@@ -41,14 +46,42 @@
- 		};
- 	};
- 
-+	key-adc-mask {
-+		compatible = "adc-keys";
-+		io-channels = <&saradc 0>;
-+		io-channel-names = "buttons";
-+		keyup-threshold-microvolt = <1800000>;
-+		poll-interval = <100>;
-+
-+		button-mask {
-+			label = "maskrom";
-+			linux,code = <BTN_2>;
-+			press-threshold-microvolt = <0>;
-+		};
-+	};
-+
-+	key-adc-rcry {
-+		compatible = "adc-keys";
-+		io-channels = <&saradc 1>;
-+		io-channel-names = "buttons";
-+		keyup-threshold-microvolt = <1800000>;
-+		poll-interval = <100>;
-+
-+		button-rcry {
-+			label = "recovery";
-+			linux,code = <BTN_3>;
-+			press-threshold-microvolt = <0>;
-+		};
-+	};
-+
- 	keys {
- 		compatible = "gpio-keys";
- 
+@@ -75,8 +80,8 @@
  		usr_button: key-1 {
  			debounce-interval = <50>;
  			gpios = <&gpio1 RK_PA0 GPIO_ACTIVE_LOW>;
@@ -762,7 +804,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  			pinctrl-names = "default";
  			pinctrl-0 = <&usr_button_l>;
  			wakeup-source;
-@@ -60,19 +93,16 @@
+@@ -88,19 +93,16 @@
  
  		led_sys: led-0 {
  			color = <LED_COLOR_ID_RED>;
@@ -784,7 +826,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  			linux,default-trigger = "netdev";
  			pinctrl-names = "default";
  			pinctrl-0 = <&led1_h>;
-@@ -82,7 +112,6 @@
+@@ -110,7 +112,6 @@
  			color = <LED_COLOR_ID_GREEN>;
  			function = LED_FUNCTION_LAN;
  			gpios = <&gpio2 RK_PB0 GPIO_ACTIVE_HIGH>;
@@ -806,7 +848,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  	};
  
  	chosen {
-@@ -54,11 +59,10 @@
+@@ -68,11 +73,10 @@
  			gpios = <&gpio2 RK_PB0 GPIO_ACTIVE_HIGH>;
  		};
  
